@@ -14,7 +14,7 @@ Website für Eisbaden mit Rolf Duda (PEAKWOLF): Cold & Breath Retreat, Eisbaden 
 ## Ändern und veröffentlichen
 
 ```sh
-python build.py --domain   # baut docs/ neu (mit CNAME eisbad.ch)
+python build.py --domain   # baut docs/ neu (mit CNAME eisbad.ch), immer mit --domain
 git add -A && git commit -m "Text angepasst" && git push
 ```
 
@@ -22,7 +22,7 @@ Ohne `--domain` entsteht keine CNAME-Datei; das ist nur für die Vorschau unter 
 
 ## Formular
 
-Das Anfrageformular schickt über FormSubmit an info@peakwolf.ch. Beim allerersten Absenden kommt eine Bestätigungsmail von FormSubmit, die einmal bestätigt werden muss.
+Das Anfrageformular schickt über Web3Forms an info@peakwolf.ch (Formular «eisbad.ch Teamevent-Anfragen» im Web3Forms-Konto von info@peakwolf.ch). Der Access Key steht in `src/partials/form.html`; er ist öffentlich und kein Geheimnis. Nach dem Absenden leitet Web3Forms auf /danke/ weiter (im Gratis-Plan nur auf dieselbe Domain).
 
 ## Saisonales
 
