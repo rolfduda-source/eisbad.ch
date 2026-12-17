@@ -7,7 +7,7 @@ Website für Eisbaden mit Rolf Duda (PEAKWOLF): Cold & Breath Retreat, Eisbaden 
 - `src/pages/*.html`: Inhalte der Seiten. Oben steht ein JSON-Kopf mit Pfad, Titel und Beschreibung.
 - `src/layout.html`: Kopf, Navigation und Fusszeile für alle Seiten.
 - `src/partials/`: wiederverwendete Blöcke (Anfrageformular, Autorbox, Call-to-Action).
-- `src/site.css`: Gestaltung.
+- `src/site.css`: Gestaltung (Hallmark-Theme «Piste» in Peakwolf-Petrol). Farben, Schriften und Abstände stehen in `src/tokens.css`, Grundregeln in `src/base.css`, Schriften in `src/fonts.css`.
 - `src/static/`: Bilder, Schriften, Icons.
 - `docs/`: fertige Website, wird von GitHub Pages ausgeliefert. Nicht von Hand bearbeiten.
 
@@ -26,4 +26,4 @@ Das Anfrageformular schickt über FormSubmit an info@peakwolf.ch. Beim allererst
 
 ## Saisonales
 
-Der Gutschein-Banner oben (in `src/layout.html`, Kommentar «Weihnachts-Banner») im Januar 2027 entfernen. Nach dem Retreat am 14.02.2027 Termin und Event-Daten in `src/pages/index.html` aktualisieren.
+Der Gutschein-Hinweis oben (in `src/layout.html`, Kommentar «Weihnachts-Hinweis») im Januar 2027 entfernen. Nach dem Retreat am 14.02.2027 Termin und Event-Daten in `src/pages/index.html` aktualisieren.

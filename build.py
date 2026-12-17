@@ -14,20 +14,22 @@ BASE = "https://eisbad.ch"
 ROOT = Path(__file__).parent
 SRC, OUT = ROOT / "src", ROOT / "docs"
 
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#06202b"/>'
-           '<circle cx="20" cy="20" r="15" fill="none" stroke="#9FD3F0" stroke-width="2.5"/>'
-           '<path d="M7 22c3.5-2.6 7-2.6 10.5 0s7 2.6 10.5 0 5-2 6-1.2" fill="none" stroke="#9FD3F0" stroke-width="2.5" stroke-linecap="round"/>'
-           '<circle cx="20" cy="14" r="3.4" fill="#9FD3F0"/></svg>')
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#0D4559"/>'
+           '<circle cx="20" cy="20" r="15" fill="none" stroke="#F7FAFB" stroke-width="2.5"/>'
+           '<path d="M7 22c3.5-2.6 7-2.6 10.5 0s7 2.6 10.5 0 5-2 6-1.2" fill="none" stroke="#F7FAFB" stroke-width="2.5" stroke-linecap="round"/>'
+           '<circle cx="20" cy="14" r="3.4" fill="#F7FAFB"/></svg>')
 
 
 def main():
     if OUT.exists():
-        shutil.rmtree(OUT)
-    shutil.copytree(SRC / "static", OUT, ignore=shutil.ignore_patterns("fonts.css"))
+        shutil.rmtree(OUT, ignore_errors=True)  # Windows: ein offener Ordner darf stehen bleiben
+    shutil.copytree(SRC / "static", OUT, dirs_exist_ok=True)
 
-    css = (SRC / "static/assets/fonts/fonts.css").read_text("utf-8") + (SRC / "site.css").read_text("utf-8")
-    (OUT / "assets/site.css").write_text(css, "utf-8")
-    cssv = hashlib.sha1(css.encode()).hexdigest()[:8]
+    # Stylesheets: site.css importiert fonts.css, tokens.css und base.css (Hallmark-Aufbau)
+    css_files = ["site.css", "fonts.css", "tokens.css", "base.css"]
+    for name in css_files:
+        shutil.copy(SRC / name, OUT / "assets" / name)
+    cssv = hashlib.sha1("".join((SRC / n).read_text("utf-8") for n in css_files).encode()).hexdigest()[:8]
     (OUT / "assets/favicon.svg").write_text(FAVICON, "utf-8")
 
     layout = (SRC / "layout.html").read_text("utf-8")
@@ -42,7 +44,7 @@ def main():
         meta, content = json.loads(m.group(1)), raw[m.end():]
         path = meta["path"]
         if path.endswith(".html"):  # 404.html: liegt im Wurzelordner, wird auf jeder Tiefe ausgeliefert
-            target, root = OUT / path.lstrip("/"), "/"
+            target, root = OUT / path.lstrip("/"), ("/" if "--domain" in sys.argv else "/eisbad.ch/")
         else:
             target = OUT / path.strip("/") / "index.html"
             root = "../" * len([p for p in path.strip("/").split("/") if p]) or "./"

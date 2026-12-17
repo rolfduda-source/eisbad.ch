@@ -1,16 +1,19 @@
 <form class="form" action="https://formsubmit.co/info@peakwolf.ch" method="POST">
-  <input type="hidden" name="_subject" value="Neue Teamevent-Anfrage über eisbad.ch">
-  <input type="hidden" name="_next" value="https://eisbad.ch/danke/" data-next="{{root}}danke/">
-  <input type="hidden" name="_captcha" value="false">
-  <input type="hidden" name="_template" value="table">
-  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <label>Firma<input name="Firma" autocomplete="organization" placeholder="Muster AG"></label>
-  <label>Name *<input name="Name" required autocomplete="name" placeholder="Vorname Nachname"></label>
-  <label>E-Mail *<input type="email" name="email" required autocomplete="email" placeholder="name@firma.ch"></label>
-  <label>Telefon<input type="tel" name="Telefon" autocomplete="tel" placeholder="079 000 00 00"></label>
-  <label>Gruppengrösse<select name="Gruppengrösse"><option>bis 15 Personen</option><option>15 bis 40 Personen</option><option>40 bis 100 Personen</option><option>noch offen</option></select></label>
-  <label>Format<select name="Format"><option>Eis-Impuls</option><option>Teamtag Kälte &amp; Atmung</option><option>Keynote &amp; Eis</option><option>noch offen</option></select></label>
-  <label class="full">Anlass, Ort und Wunschzeitraum<textarea name="Nachricht" placeholder="z. B. Teamtag im März, 25 Personen, bei uns in Zürich"></textarea></label>
-  <div class="row"><span>Antwort innert 48 Stunden. Infos zum <a href="{{root}}datenschutz/">Datenschutz</a>.</span><button class="btn solid" type="submit">Anfrage senden</button></div>
-  <script>(function(){var n=document.currentScript.parentNode.querySelector('[data-next]');n.value=new URL(n.getAttribute('data-next'),location.href).href})()</script>
-</form>
+   <input type="hidden" name="_subject" value="Neue Teamevent-Anfrage über eisbad.ch">
+   <input type="hidden" name="_next" value="https://eisbad.ch/danke/" data-next="{{root}}danke/">
+   <input type="hidden" name="_captcha" value="false">
+   <input type="hidden" name="_template" value="table">
+   <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <label>Firma<input name="Firma" autocomplete="organization"></label>
+   <label>Name<input name="Name" required autocomplete="name"></label>
+   <label>E-Mail<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+   <label>Telefon<input type="tel" name="Telefon" autocomplete="tel" inputmode="tel"></label>
+   <label>Gruppengrösse<select name="Gruppengrösse"><option>bis 15 Personen</option><option>15 bis 40 Personen</option><option>40 bis 100 Personen</option><option>noch offen</option></select></label>
+   <label>Format<select name="Format"><option>Eis-Impuls</option><option>Teamtag Kälte &amp; Atmung</option><option>Keynote &amp; Eis</option><option>noch offen</option></select></label>
+   <label class="full">Anlass, Ort und Wunschzeitraum<textarea name="Nachricht"></textarea></label>
+   <div class="form__row">
+    <p>Name und E-Mail sind nötig. <a class="link" href="{{root}}datenschutz/">Datenschutz</a></p>
+    <button class="btn btn--primary" type="submit">Anfrage senden</button>
+   </div>
+   <script>(function(){var n=document.currentScript.parentNode.querySelector('[data-next]');n.value=new URL(n.getAttribute('data-next'),location.href).href;})()</script>
+  </form>
