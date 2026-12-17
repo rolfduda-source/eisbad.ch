@@ -1,0 +1,77 @@
+"""Baut eisbad.ch nach docs/ (GitHub Pages: Branch main, Ordner /docs).
+
+Jede Seite in src/pages/*.html beginnt mit einem Kommentar mit JSON-Daten:
+<!--{"path": "/firmenevents/", "title": "...", "description": "..."}-->
+Optional: "robots": "noindex,follow", "ogtype": "article", "jsonld": [...]
+
+Aufruf: python build.py            (Vorschau unter github.io, ohne eigene Domain)
+        python build.py --domain   (mit CNAME eisbad.ch, erst nach der DNS-Umstellung)
+"""
+import hashlib, json, re, shutil, sys
+from pathlib import Path
+
+BASE = "https://eisbad.ch"
+ROOT = Path(__file__).parent
+SRC, OUT = ROOT / "src", ROOT / "docs"
+
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#06202b"/>'
+           '<circle cx="20" cy="20" r="15" fill="none" stroke="#9FD3F0" stroke-width="2.5"/>'
+           '<path d="M7 22c3.5-2.6 7-2.6 10.5 0s7 2.6 10.5 0 5-2 6-1.2" fill="none" stroke="#9FD3F0" stroke-width="2.5" stroke-linecap="round"/>'
+           '<circle cx="20" cy="14" r="3.4" fill="#9FD3F0"/></svg>')
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(SRC / "static", OUT, ignore=shutil.ignore_patterns("fonts.css"))
+
+    css = (SRC / "static/assets/fonts/fonts.css").read_text("utf-8") + (SRC / "site.css").read_text("utf-8")
+    (OUT / "assets/site.css").write_text(css, "utf-8")
+    cssv = hashlib.sha1(css.encode()).hexdigest()[:8]
+    (OUT / "assets/favicon.svg").write_text(FAVICON, "utf-8")
+
+    layout = (SRC / "layout.html").read_text("utf-8")
+    partials = {p.stem: p.read_text("utf-8") for p in (SRC / "partials").glob("*.html")}
+    sitemap = []
+
+    for page in sorted((SRC / "pages").glob("*.html")):
+        raw = page.read_text("utf-8")
+        m = re.match(r"\s*<!--(\{.*?\})-->\s*", raw, re.S)
+        if not m:
+            raise SystemExit(f"{page.name}: JSON-Kopf fehlt")
+        meta, content = json.loads(m.group(1)), raw[m.end():]
+        path = meta["path"]
+        if path.endswith(".html"):  # 404.html: liegt im Wurzelordner, wird auf jeder Tiefe ausgeliefert
+            target, root = OUT / path.lstrip("/"), "/"
+        else:
+            target = OUT / path.strip("/") / "index.html"
+            root = "../" * len([p for p in path.strip("/").split("/") if p]) or "./"
+        for name, html in partials.items():
+            content = content.replace("{{%s}}" % name, html)
+        jsonld = "\n".join('<script type="application/ld+json">%s</script>' % json.dumps(j, ensure_ascii=False)
+                           for j in meta.get("jsonld", []))
+        robots = meta.get("robots", "index,follow")
+        html = layout
+        for k, v in {"content": content, "jsonld": jsonld, "title": meta["title"],
+                     "description": meta["description"], "canonical": BASE + path,
+                     "robots": robots, "ogtype": meta.get("ogtype", "website"), "cssv": cssv}.items():
+            html = html.replace("{{%s}}" % k, v)
+        html = html.replace("{{root}}", root)
+        if "{{" in html:
+            raise SystemExit(f"{page.name}: offener Platzhalter {re.search(r'{{\w+}}', html).group(0)}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(html, "utf-8")
+        if robots.startswith("index"):
+            sitemap.append(f"<url><loc>{BASE + path}</loc></url>")
+        print("ok", path)
+
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "\n".join(sitemap) + "\n</urlset>\n", "utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", "utf-8")
+    (OUT / ".nojekyll").write_text("", "utf-8")
+    if "--domain" in sys.argv:
+        (OUT / "CNAME").write_text("eisbad.ch\n", "utf-8")
+
+
+if __name__ == "__main__":
+    main()
