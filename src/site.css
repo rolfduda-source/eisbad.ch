@@ -327,3 +327,5 @@ h3 { font-size: var(--text-title); line-height: 1.05; }
   .author__pic { width: 64px; height: 64px; }
   .colophon .wordmark { font-size: 2.5rem; }
 }
+
+@media print { .notice, .mast, .mast__row, .colophon, .consent { display: none !important; } .prose { padding-block: 0; } }
